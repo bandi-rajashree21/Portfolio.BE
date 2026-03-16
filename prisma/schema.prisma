@@ -1,0 +1,109 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// User Model - Portfolio owner
+model User {
+  id       String   @id @default(cuid())
+  email    String   @unique
+  password String   // Hashed password
+  name     String?
+  bio      String?
+  avatar   String?
+  role     UserRole @default(USER)
+
+  // Relations
+  blogPosts BlogPost[]
+  projects  Project[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// Blog Post Model
+model BlogPost {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  excerpt   String
+  content   String   @db.Text
+  tags      String[] @default([])
+  readTime  Int
+  published Boolean  @default(false)
+
+  // Relations
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([published])
+  @@index([slug])
+  @@map("blog_posts")
+}
+
+// Project Model
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  description  String   @db.Text
+  category     String
+  technologies String[] @default([])
+  featured     Boolean  @default(false)
+
+  // Links
+  githubUrl String?
+  demoUrl   String?
+  liveUrl   String?
+
+  // Media
+  thumbnail String?
+  images    String[] @default([])
+
+  // Relations
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([featured])
+  @@index([slug])
+  @@map("projects")
+}
+
+// Contact Message Model
+model ContactMessage {
+  id      String @id @default(cuid())
+  name    String
+  email   String
+  subject String
+  message String @db.Text
+  read    Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([read])
+  @@index([email])
+  @@map("contact_messages")
+}
