@@ -11,7 +11,7 @@ healthRoutes.get('/health', (c) => {
     success: true,
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
+    runtime: 'cloudflare-workers',
   });
 });
 

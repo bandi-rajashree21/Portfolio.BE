@@ -22,12 +22,14 @@ export const errorHandler = async (c: Context, next: Next) => {
       );
     }
 
+    const isDevelopment = typeof process !== 'undefined' && process.env?.NODE_ENV === 'development';
+
     // Unknown error
     return c.json(
       {
         success: false,
         error: 'INTERNAL_ERROR',
-        message: process.env.NODE_ENV === 'development'
+        message: isDevelopment
           ? error instanceof Error
             ? error.message
             : 'An unexpected error occurred'

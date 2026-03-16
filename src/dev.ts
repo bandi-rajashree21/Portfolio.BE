@@ -9,6 +9,10 @@ import app from './index';
 
 const PORT = process.env.PORT || 3000;
 
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL is missing. Make sure Portfolio B.E/.env is present and loaded.');
+}
+
 const port = Number(PORT);
 serve({
   fetch: app.fetch,

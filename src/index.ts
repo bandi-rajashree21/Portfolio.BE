@@ -9,6 +9,7 @@ import { logger as honoLogger } from 'hono/logger';
 
 import { errorHandler } from './middleware/errorHandler';
 import { logger } from './middleware/logger';
+import { setRuntimeBindings } from './lib/runtimeEnv';
 
 import authRoutes from './routes/auth';
 import blogRoutes from './routes/blog';
@@ -32,6 +33,11 @@ app.use('*', cors({
   credentials: true,
   maxAge: 600,
 }));
+
+app.use('*', async (c, next) => {
+  setRuntimeBindings(c.env);
+  await next();
+});
 
 app.use('*', honoLogger());
 app.use('*', logger);

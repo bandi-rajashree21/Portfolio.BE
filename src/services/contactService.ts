@@ -3,7 +3,7 @@
  * Business logic for contact form operations
  */
 
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 import { ContactFormInput } from '../types';
 
 export class ContactService {
@@ -11,6 +11,7 @@ export class ContactService {
    * Submit a contact message
    */
   static async submitMessage(data: ContactFormInput) {
+    const prisma = getPrismaClient();
     const message = await prisma.contactMessage.create({
       data: {
         name: data.name,
@@ -30,6 +31,7 @@ export class ContactService {
    * Get all contact messages (admin only)
    */
   static async getMessages(page: number, limit: number) {
+    const prisma = getPrismaClient();
     const skip = (page - 1) * limit;
 
     const [messages, total] = await Promise.all([
@@ -52,6 +54,7 @@ export class ContactService {
    * Mark message as read/unread
    */
   static async markAsRead(messageId: string, read: boolean = true) {
+    const prisma = getPrismaClient();
     await prisma.contactMessage.update({
       where: { id: messageId },
       data: { read },

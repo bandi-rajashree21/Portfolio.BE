@@ -3,7 +3,7 @@
  * Business logic for blog operations
  */
 
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 import { NotFoundError, ConflictError } from '../utils/errors';
 import { CreateBlogPostInput } from '../types';
 import { calculateReadTime } from '../utils/helpers';
@@ -13,6 +13,7 @@ export class BlogService {
    * Get paginated blog posts
    */
   static async getPosts(page: number, limit: number) {
+    const prisma = getPrismaClient();
     const skip = (page - 1) * limit;
 
     const [posts, total] = await Promise.all([
@@ -51,6 +52,7 @@ export class BlogService {
    * Get single blog post by slug
    */
   static async getPostBySlug(slug: string) {
+    const prisma = getPrismaClient();
     const post = await prisma.blogPost.findUnique({
       where: { slug },
       include: {
@@ -75,6 +77,7 @@ export class BlogService {
    * Create a new blog post
    */
   static async createPost(userId: string, data: CreateBlogPostInput) {
+    const prisma = getPrismaClient();
     // Check slug uniqueness
     const existing = await prisma.blogPost.findUnique({
       where: { slug: data.slug },
@@ -110,6 +113,7 @@ export class BlogService {
    * Update a blog post
    */
   static async updatePost(postId: string, userId: string, data: Partial<CreateBlogPostInput>) {
+    const prisma = getPrismaClient();
     const post = await prisma.blogPost.findUnique({
       where: { id: postId },
     });
@@ -141,6 +145,7 @@ export class BlogService {
    * Delete a blog post
    */
   static async deletePost(postId: string, userId: string) {
+    const prisma = getPrismaClient();
     const post = await prisma.blogPost.findUnique({
       where: { id: postId },
     });
@@ -162,6 +167,7 @@ export class BlogService {
    * Get all available tags
    */
   static async getTags() {
+    const prisma = getPrismaClient();
     const posts = await prisma.blogPost.findMany({
       where: { published: true },
       select: { tags: true },

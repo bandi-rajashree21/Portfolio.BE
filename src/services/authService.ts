@@ -6,7 +6,7 @@
 
 import * as bcryptjs from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 import { UnauthorizedError, ValidationError, ConflictError } from '../utils/errors';
 
 // Convert JWT secret to Uint8Array for jose
@@ -34,6 +34,7 @@ export class AuthService {
    * Login with email and password
    */
   static async login(data: LoginInput, jwtSecret: string): Promise<AuthResponse> {
+    const prisma = getPrismaClient();
     const { email, password } = data;
 
     if (!email || !password) {
@@ -81,6 +82,7 @@ export class AuthService {
    * Register a new user (admin only feature)
    */
   static async register(email: string, password: string, name?: string) {
+    const prisma = getPrismaClient();
     const existing = await prisma.user.findUnique({
       where: { email },
     });

@@ -9,7 +9,7 @@ import { validateInput, createBlogPostSchema, updateBlogPostSchema } from '../ut
 import { createSuccessResponse, createPaginatedResponse } from '../utils/helpers';
 import { ValidationError, UnauthorizedError } from '../utils/errors';
 import { CreateBlogPostInput } from '../types';
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 
 export class BlogController {
   /**
@@ -52,6 +52,7 @@ export class BlogController {
    * Create a new blog post (protected)
    */
   static async createPost(c: Context) {
+    const prisma = getPrismaClient();
     // Get admin user from database (for development/testing)
     const adminUser = await prisma.user.findFirst({
       where: { role: 'ADMIN' },
@@ -77,6 +78,7 @@ export class BlogController {
    * Update a blog post (protected)
    */
   static async updatePost(c: Context) {
+    const prisma = getPrismaClient();
     const postId = c.req.param('id');
 
     if (!postId) {
@@ -105,6 +107,7 @@ export class BlogController {
    * Delete a blog post (protected)
    */
   static async deletePost(c: Context) {
+    const prisma = getPrismaClient();
     const postId = c.req.param('id');
 
     if (!postId) {

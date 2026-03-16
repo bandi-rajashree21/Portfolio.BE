@@ -9,7 +9,7 @@ import { validateInput, createProjectSchema, updateProjectSchema } from '../util
 import { createSuccessResponse, createPaginatedResponse } from '../utils/helpers';
 import { ValidationError, UnauthorizedError } from '../utils/errors';
 import { CreateProjectInput } from '../types';
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 
 export class ProjectController {
   /**
@@ -53,6 +53,7 @@ export class ProjectController {
    * Create a new project (protected)
    */
   static async createProject(c: Context) {
+    const prisma = getPrismaClient();
     // Get admin user from database (for development/testing)
     const adminUser = await prisma.user.findFirst({
       where: { role: 'ADMIN' },
@@ -78,6 +79,7 @@ export class ProjectController {
    * Update a project (protected)
    */
   static async updateProject(c: Context) {
+    const prisma = getPrismaClient();
     const projectId = c.req.param('id');
 
     if (!projectId) {
@@ -106,6 +108,7 @@ export class ProjectController {
    * Delete a project (protected)
    */
   static async deleteProject(c: Context) {
+    const prisma = getPrismaClient();
     const projectId = c.req.param('id');
 
     if (!projectId) {

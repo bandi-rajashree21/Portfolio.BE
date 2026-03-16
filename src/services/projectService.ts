@@ -3,7 +3,7 @@
  * Business logic for project operations
  */
 
-import { prisma } from '../lib/prisma';
+import { getPrismaClient } from '../lib/prisma';
 import { NotFoundError, ConflictError } from '../utils/errors';
 import { CreateProjectInput } from '../types';
 
@@ -12,6 +12,7 @@ export class ProjectService {
    * Get paginated projects
    */
   static async getProjects(page: number, limit: number, featured?: boolean) {
+    const prisma = getPrismaClient();
     const skip = (page - 1) * limit;
 
     const where = featured ? { featured: true } : {};
@@ -50,6 +51,7 @@ export class ProjectService {
    * Get single project by slug
    */
   static async getProjectBySlug(slug: string) {
+    const prisma = getPrismaClient();
     const project = await prisma.project.findUnique({
       where: { slug },
       include: {
@@ -73,6 +75,7 @@ export class ProjectService {
    * Create a new project
    */
   static async createProject(userId: string, data: CreateProjectInput) {
+    const prisma = getPrismaClient();
     // Check slug uniqueness
     const existing = await prisma.project.findUnique({
       where: { slug: data.slug },
@@ -96,6 +99,7 @@ export class ProjectService {
    * Update a project
    */
   static async updateProject(projectId: string, userId: string, data: Partial<CreateProjectInput>) {
+    const prisma = getPrismaClient();
     const project = await prisma.project.findUnique({
       where: { id: projectId },
     });
@@ -120,6 +124,7 @@ export class ProjectService {
    * Delete a project
    */
   static async deleteProject(projectId: string, userId: string) {
+    const prisma = getPrismaClient();
     const project = await prisma.project.findUnique({
       where: { id: projectId },
     });
